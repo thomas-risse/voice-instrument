@@ -4,7 +4,7 @@ site_name = "Documentation"
 # site_description = "Your project description"
 site_author = "Thomas Risse"
 
-copyright = "Copyright &copy; 2026 Your name"
+copyright = "Copyright &copy; 2026 Thomas Risse"
 
 repo_url = "https://github.com/thomas-risse/voice-instrument"
 # repo_name = "user/repo"
