@@ -41,7 +41,7 @@ Our choices are described in the following table.
 | --------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
 | Lungs           | Respiratory muscles changing the subglottal pressure                        | Some kind of bag or pump                                                             | Application of a force on the bag, changin its internal pressure |
 | Larynx          | Muscular activation of the vocal folds changing their mechanical properties | A joystick, or two axis controller with haptic stiffness to replicate muscle tension | Displacement of the controller                                   |
-| Vocal tract     | Articulatory control of its shape                                           | Tube with a deformable part                                                          | Squeezeing of the tube to change its geometry                    |
+| Vocal tract     | Articulatory control of its shape                                           | Tube with a deformable part                                                          | Squeezing of the tube to change its geometry                     |
 | Mouth           | Articulatory control of the opening                                         | Head with a mouth opening                                                            | No control, used as a loudpeaker enclosure only                  |
 
 <figure markdown="span">
