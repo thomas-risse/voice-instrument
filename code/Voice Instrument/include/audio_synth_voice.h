@@ -3,19 +3,26 @@
 
 #include <Arduino.h>
 #include <Audio.h>
+#include <memory>
 #include "articulation.h"
 #include "voice.h"
 
 class AudioSynthVoice : public AudioStream
 {
+  using VoiceType = phonos::Voice<phonos::BodyCoverPair<float>, float>;
+
 public:
   AudioSynthVoice() : AudioStream(1, inputQueueArray)
   {
     sr = AUDIO_SAMPLE_RATE_EXACT;
     dt = 1.0f / sr;
 
-    proc = std::make_shared<phonos::Voice<phonos::BodyCoverPair<float>, float>>(sr, true);
+    Serial.println("hey");
+  }
 
+  void begin()
+  {
+    proc = std::make_shared<VoiceType>(AUDIO_SAMPLE_RATE_EXACT, true);
     art.SetFromVowel(phonos::vowels::a);
     proc->get_resonator()->set_l0(17e-2);
     proc->get_resonator()->set_time_varying_geometry(true);
@@ -28,6 +35,7 @@ public:
 
   void update(void)
   {
+    // Serial.println("coucou");
     audio_block_t *blockIn, *blockOut;
     blockIn = receiveReadOnly(0);
 
@@ -42,7 +50,7 @@ public:
     {
       if (blockIn != NULL)
       {
-        Pin = ((float)blockIn->data[i] / (float)32767.0) * 3000.0f;
+        Pin = ((float)blockIn->data[i] / (float)32767.0) * 8000.0f;
       }
       else
       {
@@ -50,6 +58,7 @@ public:
       }
       val = process();
       blockOut->data[i] = (int16_t)(val * 32767.0f);
+      // Serial.println(blockOut->data[i]);
     }
     if (blockIn != NULL)
     {
@@ -65,7 +74,7 @@ public:
     Pin = in;
   }
 
-  std::shared_ptr<phonos::Voice<phonos::BodyCoverPair<float>, float>> getProc()
+  std::shared_ptr<VoiceType> getProc()
   {
     return proc;
   }
@@ -75,11 +84,12 @@ private:
   float sr, dt;
   float Pin{0};
   phonos::Articulation art;
-  std::shared_ptr<phonos::Voice<phonos::BodyCoverPair<float>, float>> proc;
+  std::shared_ptr<VoiceType> proc;
   float process()
   {
     proc->Process(Pin);
     return proc->ReadRadiatedPressure() / float(3162);
+    return 0;
   }
 };
 

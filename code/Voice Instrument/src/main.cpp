@@ -1,55 +1,64 @@
-#include <Eigen/Dense>
 #include <Arduino.h>
 #include <Audio.h>
+#include <Trill.h>
 
-#include "measured_param.h"
 #include "audio_synth_voice.h"
-#include "articulation.h"
 
-// Connected pins
-auto photoPin = A0; // Analog pin number Ai
-auto switchPin = 0;
-// u_int8_t ledPin = 3;
+Trill trillSensor;
+boolean touchActive = false;
 
-// Audio stream setup
-AudioSynthVoice synth1;
-AudioOutputI2S i2s1;
-// AudioAmplifier amplifier;
 AudioSynthWaveformDc envelop;
-// AudioAmplifier amplifierOut;
-// AudioFilterStateVariable filter;
+AudioSynthVoice synth1;
+AudioOutputI2S i2s;
 AudioConnection patchCordEnvelop(envelop, 0, synth1, 0);
-// AudioConnection patchCordOutGain(synth1, 0, amplifierOut, 0);
-// AudioConnection         patchCordFilter(filter, 0, amplifierOut, 0);
-// AudioConnection patchCord3(amplifierOut, 0, i2s1, 0);
-// AudioConnection patchCord4(amplifierOut, 0, i2s1, 1);
-
-// General synthesis params
-float minFreq{150}, maxFreq{500};
-float minF1{200}, maxF1{750};
-float minF2{500}, maxF2{2200};
-phonos::Articulation art;
+AudioConnection c1(synth1, 0, i2s, 0);
+AudioConnection c2(synth1, 0, i2s, 1); // Audio stream setup
 
 void setup()
 {
   Serial.begin(115200);
 
-  // Pin config
-  pinMode(LED_BUILTIN, OUTPUT);
-
-  // Onboard led lightup
-  digitalWrite(LED_BUILTIN, HIGH);
+  // Trill bar setup
+  int ret;
+  while ((ret = trillSensor.setup(Trill::TRILL_BAR)))
+  {
+    Serial.println("failed to initialise trillSensor");
+    Serial.print("Error code: ");
+    Serial.println(ret);
+  }
 
   // Audio connections require memory to work
   AudioMemory(12);
 
+  synth1.begin();
+  synth1.getProc()->get_vocal_folds()->set_muscles_activation(0, 0, 0.4);
+  synth1.getProc()->get_vocal_folds()->set_noise_ratio(0.4);
+  synth1.getProc()->get_resonator()->set_N_update_geometry(20);
+
   Serial.println("Audio chain started");
-
-  // Init muscle activations
-  synth1.getProc()->get_vocal_folds()->set_muscles_activation(0, 0, 0.49);
-
-  art.SetFromVowel(phonos::vowels::a);
 }
 
-void loop() {
-};
+void loop()
+{
+  // Serial.println((float)analogRead(A17) / 300 * 5000.f);
+  float val = (float)analogRead(A17) / 300 - 0.1;
+
+  envelop.amplitude(0.5 * (val + abs(val)), 50);
+  trillSensor.read();
+  if (trillSensor.getNumTouches() > 0)
+  {
+    // envelop.amplitude((float)trillSensor.touchSize(0) / 4096, 100);
+    synth1.getProc()->get_vocal_folds()->set_muscles_activation((float)trillSensor.touchLocation(0) / 3200, 0.8, 0.48);
+    touchActive = true;
+    // Serial.println(trillSensor.touchSize(0));
+    Serial.println(trillSensor.touchLocation(0));
+  }
+  else if (touchActive)
+  {
+    // Print a single line when touch goes off
+    // Serial.println("0 0");
+    touchActive = false;
+
+    // envelop.amplitude(0, 100);
+  }
+}
